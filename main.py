@@ -1,5 +1,5 @@
 # ==========================================
-# Proyecto Final: Medidas de dimensión y extensión
+# Proyecto Final: Medidas de dimensión y extensión.
 # Autor: Isaac Oliver
 # Archivo: main.py
 # ==========================================
