@@ -180,6 +180,17 @@ def revisar_resultado():
                 )
         lbl_resultado.config(text="\n".join(lineas))
 
+
+def limpiar():
+    entrada_origen.delete(0, tk.END)
+    entrada_destino.delete(0, tk.END)
+    unidad.set("km")
+    medio.set("ambos")
+    lbl_resultado.config(text="")
+    boton_calcular.config(state=tk.NORMAL)
+    entrada_origen.focus()
+
+
 class Ciudad:
     def __init__(self, nombre: str, latitud: float, longitud: float):
         if not nombre or not nombre.strip():
@@ -303,14 +314,24 @@ boton_calcular = tk.Button(
     text="Calcular",
     command=calcular,
 )
-boton_calcular.pack(pady=(10, 0))
+boton_calcular.pack(pady=(10, 5))
+
+marco_botones = tk.Frame(marco_calculadora)
+marco_botones.pack(pady=(0, 15))
+
+boton_limpiar = tk.Button(
+    marco_botones,
+    text="Limpiar",
+    command=limpiar,
+)
+boton_limpiar.pack(side=tk.LEFT, padx=5)
 
 boton_salir = tk.Button(
-    marco_calculadora,
+    marco_botones,
     text="Salir",
     command=ventana.destroy,
 )
-boton_salir.pack(pady=(10, 15))
+boton_salir.pack(side=tk.LEFT, padx=5)
 
 mostrar_bienvenida()
 
