@@ -217,52 +217,101 @@ except (OSError, json.JSONDecodeError, ValueError) as error:
 
 cola_resultados = queue.Queue()
 
-tk.Label(ventana, text="Ciudad de origen (con país):").pack(pady=(15, 2))
-entrada_origen = tk.Entry(ventana, width=38)
+menu_principal = tk.Menu(ventana)
+ventana.config(menu=menu_principal)
+
+menu_archivo = tk.Menu(menu_principal, tearoff=False)
+menu_principal.add_cascade(label="Menú", menu=menu_archivo)
+
+
+marco_bienvenida = tk.Frame(ventana)
+marco_calculadora = tk.Frame(ventana)
+
+
+def mostrar_bienvenida():
+    marco_calculadora.pack_forget()
+    marco_bienvenida.pack(expand=True, fill="both")
+
+
+def mostrar_calculadora():
+    marco_bienvenida.pack_forget()
+    marco_calculadora.pack(expand=True, fill="both")
+
+
+menu_archivo.add_command(label="Bienvenida", command=mostrar_bienvenida)
+menu_archivo.add_command(label="Calculadora", command=mostrar_calculadora)
+menu_archivo.add_separator()
+menu_archivo.add_command(label="Salir", command=ventana.destroy)
+
+tk.Label(
+    marco_bienvenida,
+    text="Bienvenido a la Calculadora de Distancias",
+    font=("Arial", 16, "bold"),
+).pack(pady=(100, 15))
+tk.Label(
+    marco_bienvenida,
+    text="Calcula distancias entre dos ciudades.",
+    font=("Arial", 11),
+).pack(pady=(0, 25))
+tk.Button(
+    marco_bienvenida,
+    text="Iniciar",
+    width=15,
+    command=mostrar_calculadora,
+).pack()
+
+tk.Label(marco_calculadora, text="Ciudad de origen (con país):").pack(pady=(15, 2))
+entrada_origen = tk.Entry(marco_calculadora, width=38)
 entrada_origen.pack()
 
-tk.Label(ventana, text="Ciudad de destino (con país):").pack(pady=(10, 2))
-entrada_destino = tk.Entry(ventana, width=38)
+tk.Label(marco_calculadora, text="Ciudad de destino (con país):").pack(pady=(10, 2))
+entrada_destino = tk.Entry(marco_calculadora, width=38)
 entrada_destino.pack()
 
 unidad = tk.StringVar(value="km")
 tk.Radiobutton(
-    ventana, text="Kilómetros", variable=unidad, value="km"
+    marco_calculadora, text="Kilómetros", variable=unidad, value="km"
 ).pack(pady=(10, 0))
 tk.Radiobutton(
-    ventana, text="Millas", variable=unidad, value="millas"
+    marco_calculadora, text="Millas", variable=unidad, value="millas"
 ).pack()
 
 medio = tk.StringVar(value="ambos")
-tk.Label(ventana, text="Tipo de resultado:").pack(pady=(8, 0))
+tk.Label(marco_calculadora, text="Tipo de resultado:").pack(pady=(8, 0))
 tk.Radiobutton(
-    ventana, text="Línea recta", variable=medio, value="recta"
+    marco_calculadora, text="Línea recta", variable=medio, value="recta"
 ).pack()
 tk.Radiobutton(
-    ventana, text="Avión", variable=medio, value="avion"
+    marco_calculadora, text="Avión", variable=medio, value="avion"
 ).pack()
 tk.Radiobutton(
-    ventana, text="Carro", variable=medio, value="carro"
+    marco_calculadora, text="Carro", variable=medio, value="carro"
 ).pack()
 tk.Radiobutton(
-    ventana, text="Ambos", variable=medio, value="ambos"
+    marco_calculadora, text="Ambos", variable=medio, value="ambos"
 ).pack()
 
-lbl_resultado = tk.Label(ventana, text="", font=("Arial", 10, "bold"))
+lbl_resultado = tk.Label(
+    marco_calculadora,
+    text="",
+    font=("Arial", 10, "bold"),
+)
 lbl_resultado.pack(padx=10, pady=5)
 
 boton_calcular = tk.Button(
-    ventana,
+    marco_calculadora,
     text="Calcular",
     command=calcular,
 )
 boton_calcular.pack(pady=(10, 0))
 
 boton_salir = tk.Button(
-    ventana,
+    marco_calculadora,
     text="Salir",
     command=ventana.destroy,
 )
 boton_salir.pack(pady=(10, 15))
+
+mostrar_bienvenida()
 
 ventana.mainloop()
