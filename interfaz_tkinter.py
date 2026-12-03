@@ -5,7 +5,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-from api import obtener_coordenadas
+from api import obtener_ubicacion
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
@@ -42,20 +42,66 @@ def guardar_cache(cache):
 def clave_ciudad(ciudad):
     return ciudad.strip().casefold()
 
+
+def normalizar_texto(texto):
+    import unicodedata
+
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = "".join(
+        caracter for caracter in texto
+        if not unicodedata.combining(caracter)
+    )
+    return " ".join(texto.casefold().split())
+
+
+def validar_ciudad_y_pais(ciudad):
+    partes = [parte.strip() for parte in ciudad.rsplit(",", 1)]
+    if len(partes) != 2 or not partes[0] or not partes[1]:
+        return None
+
+    nombre_ciudad, nombre_pais = partes
+    ciudad_normalizada = normalizar_texto(nombre_ciudad)
+    pais_normalizado = normalizar_texto(nombre_pais)
+    resultados = obtener_ubicacion(ciudad)
+
+    if not resultados:
+        return None
+
+    for resultado in resultados:
+        direccion = resultado.get("address", {})
+        nombre_resultado = normalizar_texto(
+            direccion.get("city")
+            or direccion.get("town")
+            or direccion.get("village")
+            or direccion.get("municipality")
+            or resultado.get("name", "")
+        )
+        pais_resultado = normalizar_texto(direccion.get("country", ""))
+
+        if nombre_resultado == ciudad_normalizada and pais_resultado == pais_normalizado:
+            try:
+                return float(resultado["lat"]), float(resultado["lon"])
+            except (KeyError, TypeError, ValueError):
+                return None
+
+    return None
+
+
 #En este codigo la funcion es obtener las coordenadas de una ciudad utilizando un caché local. 
 #Si las coordenadas ya están en el caché, se devuelven directamente; de lo contrario, 
 #se consultan a través de la API y se guardan en el caché para futuras consultas.
 def obtener_coordenadas_con_cache(ciudad, cache):
     clave = clave_ciudad(ciudad)
+    coordenadas = validar_ciudad_y_pais(ciudad)
     if clave in cache:
-        coordenadas = cache[clave]
+        coordenadas_cache = cache[clave]
         if (
-            isinstance(coordenadas, (list, tuple))
-            and len(coordenadas) == 2
+            isinstance(coordenadas_cache, (list, tuple))
+            and len(coordenadas_cache) == 2
         ):
-            return float(coordenadas[0]), float(coordenadas[1])
+            if coordenadas is not None:
+                return float(coordenadas_cache[0]), float(coordenadas_cache[1])
 
-    coordenadas = obtener_coordenadas(ciudad)
     if coordenadas is not None:
         cache[clave] = list(coordenadas)
         guardar_cache(cache)
