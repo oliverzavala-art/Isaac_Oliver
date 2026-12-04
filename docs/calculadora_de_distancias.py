@@ -109,7 +109,7 @@ def convertir_horas_a_horas_y_minutos(horas):
 def mostrar_menu():
     #Este código muestra el menú y calcula distancias entre las ciudades elegidas.
     while True:
-        print("\nHola Bienvenido a la Calculadora de Distancias entre Ciudades")
+        print("\n !Hola Bienvenido a la Calculadora de Distancias entre Ciudades!")
         print("=== Calculadora de Distancias ===")
         print("1. Calcular distancia")
         print("2. Salir")
