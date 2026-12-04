@@ -5,7 +5,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-from api import obtener_coordenadas
+from api import obtener_ubicacion
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
@@ -42,20 +42,66 @@ def guardar_cache(cache):
 def clave_ciudad(ciudad):
     return ciudad.strip().casefold()
 
+
+def normalizar_texto(texto):
+    import unicodedata
+
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = "".join(
+        caracter for caracter in texto
+        if not unicodedata.combining(caracter)
+    )
+    return " ".join(texto.casefold().split())
+
+
+def validar_ciudad_y_pais(ciudad):
+    partes = [parte.strip() for parte in ciudad.rsplit(",", 1)]
+    if len(partes) != 2 or not partes[0] or not partes[1]:
+        return None
+
+    nombre_ciudad, nombre_pais = partes
+    ciudad_normalizada = normalizar_texto(nombre_ciudad)
+    pais_normalizado = normalizar_texto(nombre_pais)
+    resultados = obtener_ubicacion(ciudad)
+
+    if not resultados:
+        return None
+
+    for resultado in resultados:
+        direccion = resultado.get("address", {})
+        nombre_resultado = normalizar_texto(
+            direccion.get("city")
+            or direccion.get("town")
+            or direccion.get("village")
+            or direccion.get("municipality")
+            or resultado.get("name", "")
+        )
+        pais_resultado = normalizar_texto(direccion.get("country", ""))
+
+        if nombre_resultado == ciudad_normalizada and pais_resultado == pais_normalizado:
+            try:
+                return float(resultado["lat"]), float(resultado["lon"])
+            except (KeyError, TypeError, ValueError):
+                return None
+
+    return None
+
+
 #En este codigo la funcion es obtener las coordenadas de una ciudad utilizando un caché local. 
 #Si las coordenadas ya están en el caché, se devuelven directamente; de lo contrario, 
 #se consultan a través de la API y se guardan en el caché para futuras consultas.
 def obtener_coordenadas_con_cache(ciudad, cache):
     clave = clave_ciudad(ciudad)
+    coordenadas = validar_ciudad_y_pais(ciudad)
     if clave in cache:
-        coordenadas = cache[clave]
+        coordenadas_cache = cache[clave]
         if (
-            isinstance(coordenadas, (list, tuple))
-            and len(coordenadas) == 2
+            isinstance(coordenadas_cache, (list, tuple))
+            and len(coordenadas_cache) == 2
         ):
-            return float(coordenadas[0]), float(coordenadas[1])
+            if coordenadas is not None:
+                return float(coordenadas_cache[0]), float(coordenadas_cache[1])
 
-    coordenadas = obtener_coordenadas(ciudad)
     if coordenadas is not None:
         cache[clave] = list(coordenadas)
         guardar_cache(cache)
@@ -180,6 +226,17 @@ def revisar_resultado():
                 )
         lbl_resultado.config(text="\n".join(lineas))
 
+
+def limpiar():
+    entrada_origen.delete(0, tk.END)
+    entrada_destino.delete(0, tk.END)
+    unidad.set("km")
+    medio.set("ambos")
+    lbl_resultado.config(text="")
+    boton_calcular.config(state=tk.NORMAL)
+    entrada_origen.focus()
+
+
 class Ciudad:
     def __init__(self, nombre: str, latitud: float, longitud: float):
         if not nombre or not nombre.strip():
@@ -217,52 +274,111 @@ except (OSError, json.JSONDecodeError, ValueError) as error:
 
 cola_resultados = queue.Queue()
 
-tk.Label(ventana, text="Ciudad de origen (con país):").pack(pady=(15, 2))
-entrada_origen = tk.Entry(ventana, width=38)
+menu_principal = tk.Menu(ventana)
+ventana.config(menu=menu_principal)
+
+menu_archivo = tk.Menu(menu_principal, tearoff=False)
+menu_principal.add_cascade(label="Menú", menu=menu_archivo)
+
+
+marco_bienvenida = tk.Frame(ventana)
+marco_calculadora = tk.Frame(ventana)
+
+
+def mostrar_bienvenida():
+    marco_calculadora.pack_forget()
+    marco_bienvenida.pack(expand=True, fill="both")
+
+
+def mostrar_calculadora():
+    marco_bienvenida.pack_forget()
+    marco_calculadora.pack(expand=True, fill="both")
+
+
+menu_archivo.add_command(label="Bienvenida", command=mostrar_bienvenida)
+menu_archivo.add_command(label="Calculadora", command=mostrar_calculadora)
+menu_archivo.add_separator()
+menu_archivo.add_command(label="Salir", command=ventana.destroy)
+
+tk.Label(
+    marco_bienvenida,
+    text="Bienvenido a la Calculadora de Distancias",
+    font=("Arial", 16, "bold"),
+).pack(pady=(100, 15))
+tk.Label(
+    marco_bienvenida,
+    text="Calcula distancias entre dos ciudades.",
+    font=("Arial", 11),
+).pack(pady=(0, 25))
+tk.Button(
+    marco_bienvenida,
+    text="Iniciar",
+    width=15,
+    command=mostrar_calculadora,
+).pack()
+
+tk.Label(marco_calculadora, text="Ciudad de origen (con país):").pack(pady=(15, 2))
+entrada_origen = tk.Entry(marco_calculadora, width=38)
 entrada_origen.pack()
 
-tk.Label(ventana, text="Ciudad de destino (con país):").pack(pady=(10, 2))
-entrada_destino = tk.Entry(ventana, width=38)
+tk.Label(marco_calculadora, text="Ciudad de destino (con país):").pack(pady=(10, 2))
+entrada_destino = tk.Entry(marco_calculadora, width=38)
 entrada_destino.pack()
 
 unidad = tk.StringVar(value="km")
 tk.Radiobutton(
-    ventana, text="Kilómetros", variable=unidad, value="km"
+    marco_calculadora, text="Kilómetros", variable=unidad, value="km"
 ).pack(pady=(10, 0))
 tk.Radiobutton(
-    ventana, text="Millas", variable=unidad, value="millas"
+    marco_calculadora, text="Millas", variable=unidad, value="millas"
 ).pack()
 
 medio = tk.StringVar(value="ambos")
-tk.Label(ventana, text="Tipo de resultado:").pack(pady=(8, 0))
+tk.Label(marco_calculadora, text="Tipo de resultado:").pack(pady=(8, 0))
 tk.Radiobutton(
-    ventana, text="Línea recta", variable=medio, value="recta"
+    marco_calculadora, text="Línea recta", variable=medio, value="recta"
 ).pack()
 tk.Radiobutton(
-    ventana, text="Avión", variable=medio, value="avion"
+    marco_calculadora, text="Avión", variable=medio, value="avion"
 ).pack()
 tk.Radiobutton(
-    ventana, text="Carro", variable=medio, value="carro"
+    marco_calculadora, text="Carro", variable=medio, value="carro"
 ).pack()
 tk.Radiobutton(
-    ventana, text="Ambos", variable=medio, value="ambos"
+    marco_calculadora, text="Ambos", variable=medio, value="ambos"
 ).pack()
 
-lbl_resultado = tk.Label(ventana, text="", font=("Arial", 10, "bold"))
+lbl_resultado = tk.Label(
+    marco_calculadora,
+    text="",
+    font=("Arial", 10, "bold"),
+)
 lbl_resultado.pack(padx=10, pady=5)
 
 boton_calcular = tk.Button(
-    ventana,
+    marco_calculadora,
     text="Calcular",
     command=calcular,
 )
-boton_calcular.pack(pady=(10, 0))
+boton_calcular.pack(pady=(10, 5))
+
+marco_botones = tk.Frame(marco_calculadora)
+marco_botones.pack(pady=(0, 15))
+
+boton_limpiar = tk.Button(
+    marco_botones,
+    text="Limpiar",
+    command=limpiar,
+)
+boton_limpiar.pack(side=tk.LEFT, padx=5)
 
 boton_salir = tk.Button(
-    ventana,
+    marco_botones,
     text="Salir",
     command=ventana.destroy,
 )
-boton_salir.pack(pady=(10, 15))
+boton_salir.pack(side=tk.LEFT, padx=5)
+
+mostrar_bienvenida()
 
 ventana.mainloop()

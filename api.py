@@ -50,3 +50,30 @@ def obtener_coordenadas(ciudad):
     except (KeyError, TypeError, ValueError) as error:
         print(f"La API devolvió coordenadas no válidas para {ciudad}: {error}")
         return None
+
+
+def obtener_ubicacion(ciudad):
+    """Busca una ciudad y devuelve sus datos completos para validar ciudad y país."""
+    try:
+        respuesta = requests.get(
+            URL_GEOCODIFICACION,
+            params={
+                "q": ciudad,
+                "format": "jsonv2",
+                "limit": 5,
+                "addressdetails": 1,
+                "featureType": "city",
+            },
+            headers=ENCABEZADOS_GEOCODIFICACION,
+            timeout=10,
+        )
+        respuesta.raise_for_status()
+        resultados = respuesta.json()
+    except (requests.exceptions.RequestException, ValueError) as error:
+        print(f"No se pudieron consultar las coordenadas de {ciudad}: {error}")
+        return None
+
+    if not resultados:
+        return None
+
+    return resultados
