@@ -16,9 +16,12 @@
 . Google Maps
 . Google Earth
 # Limitaciones.
-. 
+. Saturacion del sistema por procesos simultaneos.
+. Sistema caido debido a la energia.
 # Ventajas.
-. obtner un censo por ciudad mas rapido
-. cantidad de poblacion por ciudad
+. Uso facil para el usuario final.
+. obtner un censo por ciudad mas rapido.
+. Obtener las cordenadas en tiempo real.
+. Obtener el tiempo de demora de traslado sea or tierra, por mar, o por aire.
 
 
