@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diferencia de horario</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="panel">
+      <header>
+        <p class="eyebrow">Calculadora mundial</p>
+        <h1>Diferencia de horario</h1>
+      </header>
+
+      <form id="difference-form" novalidate>
+        <div class="fields">
+          <label>
+            Zona de origen
+            <input id="origin-zone" name="originZone" list="zones" value="America/Chihuahua" required>
+          </label>
+
+          <button id="swap-zones" class="swap" type="button" aria-label="Intercambiar zonas" title="Intercambiar">⇄</button>
+
+          <label>
+            Zona de destino
+            <input id="destination-zone" name="destinationZone" list="zones" value="Europe/Madrid" required>
+          </label>
+        </div>
+
+        <label class="datetime">
+          Fecha y hora de origen
+          <input id="date-time" name="dateTime" type="datetime-local">
+        </label>
+
+        <datalist id="zones"></datalist>
+
+        <button class="calculate" type="submit">Calcular diferencia</button>
+      </form>
+
+      <section class="result" aria-live="polite" aria-atomic="true">
+        <p id="relation">Selecciona dos zonas horarias</p>
+        <strong id="destination-time"></strong>
+      </section>
+
+      <p id="status" class="status" role="status"></p>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
