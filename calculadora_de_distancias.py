@@ -48,7 +48,9 @@ def convertir_horas_a_horas_y_minutos(horas):
     if minutos == 60:
         horas_enteras += 1
         minutos = 0
-    return f"{horas_enteras} horas {minutos} minutos"
+    unidad_hora = "hora" if horas_enteras == 1 else "horas"
+    unidad_minuto = "minuto" if minutos == 1 else "minutos"
+    return f"{horas_enteras} {unidad_hora} {minutos} {unidad_minuto}"
 
 
 def obtener_distancias_y_tiempos(distancia_km):

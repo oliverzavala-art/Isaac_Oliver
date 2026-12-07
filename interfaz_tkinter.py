@@ -92,24 +92,30 @@ def validar_ciudad_y_pais(ciudad):
 #se consultan a través de la API y se guardan en el caché para futuras consultas.
 def obtener_coordenadas_con_cache(ciudad, cache):
     clave = clave_ciudad(ciudad)
-    coordenadas = validar_ciudad_y_pais(ciudad)
-    if clave in cache:
-        coordenadas_cache = cache[clave]
-        if (
-            isinstance(coordenadas_cache, (list, tuple))
-            and len(coordenadas_cache) == 2
-        ):
-            if coordenadas is not None:
-                return float(coordenadas_cache[0]), float(coordenadas_cache[1])
+    coordenadas_cache = cache.get(clave)
+    if (
+        isinstance(coordenadas_cache, (list, tuple))
+        and len(coordenadas_cache) == 2
+    ):
+        try:
+            latitud, longitud = map(float, coordenadas_cache)
+        except (TypeError, ValueError):
+            pass
+        else:
+            if -90.0 <= latitud <= 90.0 and -180.0 <= longitud <= 180.0:
+                return latitud, longitud
 
+    coordenadas = validar_ciudad_y_pais(ciudad)
     if coordenadas is not None:
         cache[clave] = list(coordenadas)
         guardar_cache(cache)
 
     return coordenadas
 
-# esta fubcion se encarga de calcular la distancia entre dos ciudades ingresadas por el usuario en la interfaz gráfica. 
-# 1Valida las entradas, obtiene las coordenadas de las ciudades (usando caché si es posible), calcula la distancia y el tiempo estimado de viaje según el medio seleccionado (avión, carro o ambos), y finalmente muestra los resultados en la interfaz.
+# Esta función calcula la distancia entre dos ciudades ingresadas por el usuario en la interfaz gráfica.
+# 1. Valida las entradas y obtiene las coordenadas de las ciudades usando caché si está disponible.
+# 2. Calcula la distancia y el tiempo estimado de viaje según el medio seleccionado.
+# 3. Muestra los resultados en la interfaz.
 def calcular():
     origen = entrada_origen.get().strip()
     destinos = [
@@ -259,7 +265,7 @@ def revisar_resultado():
                     f"{formatear(destino['distancia_km'])}"
                 )
             else:
-                if medio_seleccionado == "avion":
+                if medio_seleccionado in ("avion", "ambos"):
                     avion = distancias_y_tiempos["avion"]
                     lineas.append(
                         "Avión: "
@@ -298,28 +304,6 @@ def limpiar():
     lbl_resultado.config(text="")
     boton_calcular.config(state=tk.NORMAL)
     entrada_origen.focus()
-
-
-class Ciudad:
-    def __init__(self, nombre: str, latitud: float, longitud: float):
-        if not nombre or not nombre.strip():
-            raise ValueError("El nombre de la ciudad no puede estar vacío.")
-
-        self.nombre = nombre.strip()
-        self.latitud = float(latitud)
-        self.longitud = float(longitud)
-
-        if not (-90.0 <= self.latitud <= 90.0):
-            raise ValueError("La latitud debe estar entre -90 y 90.")
-        if not (-180.0 <= self.longitud <= 180.0):
-            raise ValueError("La longitud debe estar entre -180 y 180.")
-
-    @property
-    def coordenadas(self) -> tuple[float, float]:
-        return (self.latitud, self.longitud)
-
-    def __str__(self) -> str:
-        return f"{self.nombre} ({self.latitud:.6f}, {self.longitud:.6f})"
 
 
 ventana = tk.Tk()

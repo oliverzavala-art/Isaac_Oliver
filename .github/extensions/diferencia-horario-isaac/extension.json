@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "isaac-time-difference",
+      "displayName": "Diferencia de horario",
+      "description": "Compara horarios y calcula la diferencia entre dos zonas horarias.",
+      "actions": [
+        {
+          "name": "calculate_difference",
+          "description": "Calcula la diferencia horaria entre dos zonas y devuelve la hora equivalente.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "originZone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "destinationZone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dateTime": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "originZone",
+              "destinationZone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_zones",
+          "description": "Guarda las zonas horarias seleccionadas para un panel.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "originZone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "destinationZone": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "originZone",
+              "destinationZone"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ]
+}
