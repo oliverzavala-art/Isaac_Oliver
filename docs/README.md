@@ -33,7 +33,7 @@ Inicia la aplicación gráfica:
 
 ```text
 python interfaz_tkinter.py
-```
+Ejecuta el archivo principal de tu interfaz gráfica.
 
 Ejecuta las pruebas:
 
