@@ -110,11 +110,12 @@ def validar_ciudad_y_pais(ciudad):
     return None
 
 
-def obtener_coordenadas_con_cache(ciudad, cache):
+def obtener_coordenadas_con_cache(ciudad, cache, consultar_internet=False):
     clave = clave_ciudad(ciudad)
     coordenadas_cache = cache.get(clave)
     if (
-        isinstance(coordenadas_cache, (list, tuple))
+        not consultar_internet
+        and isinstance(coordenadas_cache, (list, tuple))
         and len(coordenadas_cache) == 2
     ):
         try:
@@ -177,8 +178,15 @@ def calcular():
         )
         return
 
+    omitir_cache = consultar_internet.get()
     boton_calcular.config(state=tk.DISABLED)
-    lbl_resultado.config(text="Calculando...")
+    lbl_resultado.config(
+        text=(
+            "Consultando las ubicaciones en internet..."
+            if omitir_cache
+            else "Calculando..."
+        )
+    )
 #Aqui def trabajo es una funcion anidada, que la funcion proincipal es calcular, y se ejecuta en un hilo separado para no bloquear 
 # la interfaz gráfica mientras se realizan las operaciones de obtención de coordenadas y cálculo de distancias.
 # Es por eso que se utiliza threading.Thread para ejecutar la función trabajo en segundo plano, y luego se revisa el resultado periódicamente con ventana.after.
@@ -186,9 +194,16 @@ def calcular():
 
     def trabajo():
         try:
-            coord_origen = obtener_coordenadas_con_cache(origen, cache)
+            coord_origen = obtener_coordenadas_con_cache(
+                origen, cache, omitir_cache
+            )
             coordenadas_destinos = [
-                (destino, obtener_coordenadas_con_cache(destino, cache))
+                (
+                    destino,
+                    obtener_coordenadas_con_cache(
+                        destino, cache, omitir_cache
+                    ),
+                )
                 for destino in destinos
             ]
 
@@ -359,6 +374,7 @@ def limpiar():
     entrada_destino.delete(0, tk.END)
     unidad.set("km")
     medio.set("ambos")
+    consultar_internet.set(False)
     lbl_resultado.config(text="")
     boton_calcular.config(state=tk.NORMAL)
     entrada_origen.focus()
@@ -442,6 +458,13 @@ tk.Radiobutton(
 ).pack()
 
 medio = tk.StringVar(value="ambos")
+consultar_internet = tk.BooleanVar(value=False)
+tk.Checkbutton(
+    marco_calculadora,
+    text="Consultar internet e ignorar la caché",
+    variable=consultar_internet,
+).pack(pady=(8, 0))
+
 tk.Label(marco_calculadora, text="Tipo de resultado:").pack(pady=(8, 0))
 tk.Radiobutton(
     marco_calculadora, text="Línea recta", variable=medio, value="recta"
