@@ -1,7 +1,7 @@
 # Isaac_Oliver
 # Proyecto Final
 # Nombre del Proyecto
-# Medidas de dimensión y extensión.
+# Conoce el Destino de tus vacaciones.
 #
 # Categorias.
 . Cantidad de poblacion
