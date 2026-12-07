@@ -180,8 +180,11 @@ def calcular():
         return
 
     if (
-        separar_ciudad_y_pais(origen) is None
-        or separar_ciudad_y_pais(destino) is None
+        dividir_ciudad_y_pais(origen) is None
+        or any(
+            dividir_ciudad_y_pais(destino) is None
+            for destino in destinos
+        )
     ):
         messagebox.showwarning(
             "Formato",
