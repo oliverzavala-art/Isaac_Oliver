@@ -15,5 +15,4 @@ Esquema Visual de Flujo
    |
    si
    |
-   |
-
+![alt text](pseudocodigo.jpeg)
