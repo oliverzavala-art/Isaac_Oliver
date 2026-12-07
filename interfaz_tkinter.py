@@ -5,12 +5,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-from api import (
-    dividir_ciudad_y_pais,
-    obtener_ubicacion,
-    obtener_zona_horaria,
-    pais_coincide,
-)
+from api import obtener_coordenadas, obtener_zona_horaria
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
@@ -48,41 +43,8 @@ def clave_ciudad(ciudad):
     return ciudad.strip().casefold()
 
 
-def validar_ciudad_y_pais(ciudad):
-    ubicacion = dividir_ciudad_y_pais(ciudad)
-    if ubicacion is None:
-        return None
-
-    nombre_ciudad, nombre_pais = ubicacion
-    resultados = obtener_ubicacion(nombre_ciudad, nombre_pais)
-
-    if not resultados:
-        return None
-
-    for resultado in resultados:
-        direccion = resultado.get("address")
-        if (
-            not isinstance(direccion, dict)
-            or not direccion.get("country_code")
-            or not pais_coincide(resultado, nombre_pais)
-        ):
-            continue
-
-        try:
-            latitud = float(resultado["lat"])
-            longitud = float(resultado["lon"])
-        except (KeyError, TypeError, ValueError):
-            continue
-
-        if -90.0 <= latitud <= 90.0 and -180.0 <= longitud <= 180.0:
-            return latitud, longitud
-
-    return None
-
-
-#En este codigo la funcion es obtener las coordenadas de una ciudad utilizando un caché local. 
-#Si las coordenadas ya están en el caché, se devuelven directamente; de lo contrario, 
-#se consultan a través de la API y se guardan en el caché para futuras consultas.
+# En este código se obtienen coordenadas del caché o con la misma búsqueda
+# utilizada por la calculadora de consola.
 def obtener_coordenadas_con_cache(ciudad, cache):
     clave = clave_ciudad(ciudad)
     coordenadas_cache = cache.get(clave)
@@ -98,12 +60,23 @@ def obtener_coordenadas_con_cache(ciudad, cache):
             if -90.0 <= latitud <= 90.0 and -180.0 <= longitud <= 180.0:
                 return latitud, longitud
 
-    coordenadas = validar_ciudad_y_pais(ciudad)
+    coordenadas = obtener_coordenadas(ciudad)
     if coordenadas is not None:
+        latitud, longitud = map(float, coordenadas)
+        if not (-90.0 <= latitud <= 90.0 and -180.0 <= longitud <= 180.0):
+            raise ValueError("La API devolvió coordenadas fuera de rango.")
+        coordenadas = (latitud, longitud)
         cache[clave] = list(coordenadas)
         guardar_cache(cache)
 
     return coordenadas
+
+
+def consultar_zona_horaria(coordenadas):
+    try:
+        return obtener_zona_horaria(*coordenadas), None
+    except RuntimeError as error:
+        return None, str(error)
 
 # Esta función calcula la distancia entre dos ciudades ingresadas por el usuario en la interfaz gráfica.
 # 1. Valida las entradas y obtiene las coordenadas de las ciudades usando caché si está disponible.
@@ -163,7 +136,9 @@ def calcular():
                 )
             else:
                 ciudad_origen = Ciudad(origen, *coord_origen)
-                zona_origen = obtener_zona_horaria(*coord_origen)
+                zona_origen, error_zona_origen = consultar_zona_horaria(
+                    coord_origen
+                )
                 resultados_destinos = []
                 for destino, coordenadas in coordenadas_destinos:
                     ciudad_destino = Ciudad(destino, *coordenadas)
@@ -178,7 +153,7 @@ def calcular():
                             "distancias_y_tiempos": obtener_distancias_y_tiempos(
                                 distancia_km
                             ),
-                            "zona_horaria": obtener_zona_horaria(*coordenadas),
+                            "zona_horaria": consultar_zona_horaria(coordenadas),
                         }
                     )
                 resultado = (
@@ -186,6 +161,7 @@ def calcular():
                     {
                         "ciudad_origen": ciudad_origen,
                         "zona_origen": zona_origen,
+                        "error_zona_origen": error_zona_origen,
                         "destinos": resultados_destinos,
                     },
                 )
@@ -222,20 +198,26 @@ def revisar_resultado():
             return f"{kilometros:.2f} km"
 
         ciudad_origen = resultado["ciudad_origen"]
-        zona_origen, desfase_origen = resultado["zona_origen"]
+        zona_origen = resultado["zona_origen"]
         medio_seleccionado = medio.get()
         lineas = [
             (
                 f"Origen - {ciudad_origen.nombre} (latitud, longitud): "
                 f"{ciudad_origen.latitud:.6f}, {ciudad_origen.longitud:.6f}"
             ),
-            f"Zona horaria del origen: {zona_origen}",
         ]
+        if zona_origen is None:
+            lineas.append(
+                "Zona horaria del origen no disponible: "
+                f"{resultado['error_zona_origen']}"
+            )
+        else:
+            nombre_zona_origen, desfase_origen = zona_origen
+            lineas.append(f"Zona horaria del origen: {nombre_zona_origen}")
         for indice, destino in enumerate(resultado["destinos"], start=1):
             ciudad_destino = destino["ciudad"]
             distancias_y_tiempos = destino["distancias_y_tiempos"]
-            zona_destino, desfase_destino = destino["zona_horaria"]
-            diferencia = desfase_destino - desfase_origen
+            zona_destino, error_zona_destino = destino["zona_horaria"]
             lineas.extend(
                 [
                     "",
@@ -245,13 +227,27 @@ def revisar_resultado():
                         f"{ciudad_destino.latitud:.6f}, "
                         f"{ciudad_destino.longitud:.6f}"
                     ),
-                    f"Zona horaria: {zona_destino}",
-                    (
-                        "Diferencia horaria respecto al origen: "
-                        f"{formatear_diferencia_horaria(diferencia)}"
-                    ),
                 ]
             )
+            if zona_destino is None:
+                lineas.append(
+                    "Zona horaria no disponible: "
+                    f"{error_zona_destino}"
+                )
+            else:
+                nombre_zona_destino, desfase_destino = zona_destino
+                lineas.append(f"Zona horaria: {nombre_zona_destino}")
+            if zona_origen is None or zona_destino is None:
+                lineas.append(
+                    "Diferencia horaria no disponible porque no se "
+                    "pudieron consultar ambas zonas."
+                )
+            else:
+                diferencia = desfase_destino - desfase_origen
+                lineas.append(
+                    "Diferencia horaria respecto al origen: "
+                    f"{formatear_diferencia_horaria(diferencia)}"
+                )
             if medio_seleccionado == "recta":
                 lineas.append(
                     "Distancia en línea recta: "
