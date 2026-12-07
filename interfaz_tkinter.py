@@ -5,7 +5,12 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-from api import obtener_ubicacion, obtener_zona_horaria, pais_coincide
+from api import (
+    dividir_ciudad_y_pais,
+    obtener_ubicacion,
+    obtener_zona_horaria,
+    pais_coincide,
+)
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
@@ -44,11 +49,11 @@ def clave_ciudad(ciudad):
 
 
 def validar_ciudad_y_pais(ciudad):
-    partes = [parte.strip() for parte in ciudad.rsplit(",", 1)]
-    if len(partes) != 2 or not partes[0] or not partes[1]:
+    ubicacion = dividir_ciudad_y_pais(ciudad)
+    if ubicacion is None:
         return None
 
-    nombre_ciudad, nombre_pais = partes
+    nombre_ciudad, nombre_pais = ubicacion
     resultados = obtener_ubicacion(nombre_ciudad, nombre_pais)
 
     if not resultados:

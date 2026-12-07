@@ -50,6 +50,21 @@ CODIGOS_PAISES = {
     "australia": "au",
 }
 
+ESTADOS_USA = {
+    "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
+    "connecticut", "delaware", "florida", "georgia", "hawaii", "idaho",
+    "illinois", "indiana", "iowa", "kansas", "kentucky", "luisiana",
+    "maine", "maryland", "massachusetts", "michigan", "minnesota",
+    "mississippi", "misuri", "montana", "nebraska", "nevada",
+    "nuevo hampshire", "nueva jersey", "nuevo mexico", "nueva york",
+    "carolina del norte", "carolina del sur", "dakota del norte",
+    "dakota del sur", "ohio", "oklahoma", "oregon", "pensilvania",
+    "rhode island", "tennessee", "texas", "utah", "vermont",
+    "virginia", "virginia occidental", "washington",
+    "virginia del oeste", "wisconsin", "wyoming",
+    "district of columbia", "distrito de columbia",
+}
+
 
 def _normalizar_texto(texto):
     texto = unicodedata.normalize("NFKD", str(texto))
@@ -65,6 +80,47 @@ def _codigo_pais(pais):
     if len(pais_normalizado) == 2:
         return pais_normalizado
     return CODIGOS_PAISES.get(pais_normalizado)
+
+
+def dividir_ciudad_y_pais(texto):
+    """Extrae ciudad y país de formatos con o sin coma, incluidos estados de EE. UU."""
+    texto_normalizado = _normalizar_texto(texto).rstrip(" .")
+    pais_encontrado = None
+    lugar = texto_normalizado
+
+    nombres_paises = sorted(
+        (nombre for nombre in CODIGOS_PAISES if len(nombre) > 2),
+        key=len,
+        reverse=True,
+    )
+    for nombre_pais in nombres_paises:
+        if texto_normalizado.endswith(" " + nombre_pais):
+            pais_encontrado = nombre_pais
+            lugar = texto_normalizado[: -len(nombre_pais)].rstrip(" ,")
+            break
+
+    if pais_encontrado is None:
+        partes = [parte.strip() for parte in texto_normalizado.rsplit(",", 1)]
+        if len(partes) == 2 and partes[0] and partes[1]:
+            lugar = partes[0]
+            pais_encontrado = partes[1]
+
+    if pais_encontrado is None:
+        return None
+
+    partes_lugar = [parte.strip() for parte in lugar.split(",") if parte.strip()]
+    ciudad = partes_lugar[0] if partes_lugar else lugar.strip()
+
+    codigo_pais = _codigo_pais(pais_encontrado)
+    if codigo_pais == "us" and "," not in lugar:
+        for estado in sorted(ESTADOS_USA, key=len, reverse=True):
+            if ciudad.endswith(" " + estado):
+                ciudad = ciudad[: -len(estado)].rstrip()
+                break
+
+    if not ciudad or not pais_encontrado:
+        return None
+    return ciudad, pais_encontrado
 
 
 def pais_coincide(resultado, pais):
