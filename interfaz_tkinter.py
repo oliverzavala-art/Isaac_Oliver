@@ -179,17 +179,7 @@ def calcular():
         )
         return
 
-<<<<<<< HEAD
     if any(dividir_ciudad_y_pais(ciudad) is None for ciudad in ciudades):
-=======
-    if (
-        dividir_ciudad_y_pais(origen) is None
-        or any(
-            dividir_ciudad_y_pais(destino) is None
-            for destino in destinos
-        )
-    ):
->>>>>>> 585b2cf6b00886dbd8144857e5ed6ac095b84c07
         messagebox.showwarning(
             "Formato",
             "Escribe cada ubicación como «Ciudad, País»; puedes incluir "
