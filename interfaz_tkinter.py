@@ -43,30 +43,23 @@ def clave_ciudad(ciudad):
     return ciudad.strip().casefold()
 
 
-def normalizar_texto(texto):
-    import unicodedata
-
-    texto = unicodedata.normalize("NFKD", texto)
-    texto = "".join(
-        caracter for caracter in texto
-        if not unicodedata.combining(caracter)
-    )
-    return " ".join(texto.casefold().split())
-
-
 def validar_ciudad_y_pais(ciudad):
     partes = [parte.strip() for parte in ciudad.rsplit(",", 1)]
     if len(partes) != 2 or not partes[0] or not partes[1]:
         return None
 
-    resultados = obtener_ubicacion(ciudad)
+    nombre_ciudad, nombre_pais = partes
+    resultados = obtener_ubicacion(nombre_ciudad, nombre_pais)
 
     if not resultados:
         return None
 
     for resultado in resultados:
         direccion = resultado.get("address")
-        if not isinstance(direccion, dict) or not direccion.get("country"):
+        if (
+            not isinstance(direccion, dict)
+            or not direccion.get("country_code")
+        ):
             continue
 
         try:

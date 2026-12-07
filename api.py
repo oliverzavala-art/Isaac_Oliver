@@ -54,13 +54,14 @@ def obtener_coordenadas(ciudad):
         return None
 
 
-def obtener_ubicacion(ciudad):
+def obtener_ubicacion(ciudad, pais):
     """Busca una ciudad y devuelve sus datos completos para validar ciudad y país."""
     try:
         respuesta = requests.get(
             URL_GEOCODIFICACION,
             params={
-                "q": ciudad,
+                "city": ciudad,
+                "country": pais,
                 "format": "jsonv2",
                 "limit": 5,
                 "addressdetails": 1,
