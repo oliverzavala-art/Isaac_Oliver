@@ -78,7 +78,11 @@ def validar_ciudad_y_pais(ciudad):
         )
         pais_resultado = normalizar_texto(direccion.get("country", ""))
 
-        if nombre_resultado == ciudad_normalizada and pais_resultado == pais_normalizado:
+        nombre_coincide = nombre_resultado in (
+            ciudad_normalizada,
+            f"{ciudad_normalizada} ciudad",
+        )
+        if nombre_coincide and pais_resultado == pais_normalizado:
             try:
                 return float(resultado["lat"]), float(resultado["lon"])
             except (KeyError, TypeError, ValueError):
