@@ -5,7 +5,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-from api import obtener_ubicacion, obtener_zona_horaria
+from api import obtener_ubicacion, obtener_zona_horaria, pais_coincide
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
@@ -59,6 +59,7 @@ def validar_ciudad_y_pais(ciudad):
         if (
             not isinstance(direccion, dict)
             or not direccion.get("country_code")
+            or not pais_coincide(resultado, nombre_pais)
         ):
             continue
 
