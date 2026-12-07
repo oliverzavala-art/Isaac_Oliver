@@ -21,13 +21,6 @@ from calculadora_de_distancias import (
 
 
 RUTA_CACHE = Path(__file__).resolve().parent / "data" / "coordenadas_cache.json"
-ALIAS_PAISES = {
-    "estados unidos": "us",
-    "estados unidos de america": "us",
-    "united states": "us",
-    "united states of america": "us",
-    "usa": "us",
-}
 
 #Este código define funciones para cargar y guardar un caché de coordenadas de ciudades en un archivo JSON, así como para obtener coordenadas con caché y calcular distancias entre ciudades usando una interfaz gráfica de usuario (GUI) con Tkinter.
 #GUI es un entorno visual que permite interactuar con una computadora o dispositivo electrónico mediante elementos gráficos.
@@ -90,7 +83,6 @@ def validar_ciudad_y_pais(ciudad):
 
     nombre_ciudad, nombre_pais = ubicacion
     ciudad_normalizada = normalizar_texto(nombre_ciudad)
-    pais_normalizado = normalizar_texto(nombre_pais)
     resultados = obtener_ubicacion(nombre_ciudad, nombre_pais)
 
     if not resultados:
@@ -109,9 +101,7 @@ def validar_ciudad_y_pais(ciudad):
             or direccion.get("municipality")
             or resultado.get("name", "")
         )
-        pais_resultado = normalizar_texto(direccion.get("country", ""))
-
-        if nombre_resultado == ciudad_normalizada and pais_resultado == pais_normalizado:
+        if nombre_resultado == ciudad_normalizada:
             try:
                 return float(resultado["lat"]), float(resultado["lon"])
             except (KeyError, TypeError, ValueError):
