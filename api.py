@@ -2,6 +2,7 @@ import requests
 
 URL_API = "https://jsonplaceholder.typicode.com/todos/1"
 URL_GEOCODIFICACION = "https://nominatim.openstreetmap.org/search"
+URL_PRONOSTICO = "https://api.open-meteo.com/v1/forecast"
 ENCABEZADOS_GEOCODIFICACION = {
     "User-Agent": "calculadora-distancias-isaac-oliver/1.0"
 }
@@ -77,3 +78,31 @@ def obtener_ubicacion(ciudad):
         return None
 
     return resultados
+
+
+def obtener_zona_horaria(latitud, longitud):
+    """Devuelve el nombre de la zona horaria y su desfase UTC actual."""
+    try:
+        respuesta = requests.get(
+            URL_PRONOSTICO,
+            params={
+                "latitude": latitud,
+                "longitude": longitud,
+                "current": "temperature_2m",
+                "timezone": "auto",
+            },
+            timeout=10,
+        )
+        respuesta.raise_for_status()
+        datos = respuesta.json()
+    except (requests.exceptions.RequestException, ValueError) as error:
+        raise RuntimeError(
+            f"No se pudo consultar la zona horaria: {error}"
+        ) from error
+
+    try:
+        return datos["timezone"], int(datos["utc_offset_seconds"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(
+            "La API devolvió datos de zona horaria no válidos."
+        ) from error
