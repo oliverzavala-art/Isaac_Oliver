@@ -1,3 +1,3 @@
-# 1: Se Hizo la mejora de corregir el modo de ingresar el nombre del pais, por el ejemplo el cpmanero que me hizo el feeback escribia el nombre del pais, Peruu con dos letras u al final y aun asi lo ejecutaba y daba resultados, ahora ya no sucede eso en el programa.
+# 1: Se Hizo la mejora de corregir el modo de ingresar el nombre del pais, por el ejemplo el companero que me hizo el feeback escribia el nombre del pais, Peruu con dos letras u al final y aun asi lo ejecutaba y daba resultados, ahora ya no sucede eso en el programa.
 # 2: Tambien me dio la  sugerencia de Agregar un menu de bienvenida es decir que tenga una frase de bienvendio, el cual tambien se agrego al programa.
 # 3: Tambien me sugirieron que deberia agregar en mi interfaz un botan de limpiar, y me parecio genial esa idea para poder limpiar las casillas y generar nuevamente, la nueva solicitud.
