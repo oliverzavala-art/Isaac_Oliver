@@ -66,5 +66,21 @@
     "guayaquil, ecuador": [
         -2.1900572,
         -79.8868669
+    ],
+    "salt lake city , utah ,us": [
+        40.7596198,
+        -111.886797
+    ],
+    "las vegas , nevada ,us": [
+        36.1674263,
+        -115.1484131
+    ],
+    "las vegas ,nevada ,us": [
+        36.1674263,
+        -115.1484131
+    ],
+    "buenos aires ,argentina": [
+        -34.6095579,
+        -58.3887904
     ]
 }

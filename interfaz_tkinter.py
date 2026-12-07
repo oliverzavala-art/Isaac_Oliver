@@ -2,6 +2,7 @@ import json
 import queue
 import threading
 import tkinter as tk
+from builtins import isinstance
 from pathlib import Path
 from tkinter import messagebox
 
@@ -15,6 +16,13 @@ from calculadora_de_distancias import (
 
 
 RUTA_CACHE = Path(__file__).resolve().parent / "data" / "coordenadas_cache.json"
+ALIAS_PAISES = {
+    "estados unidos": "us",
+    "estados unidos de america": "us",
+    "united states": "us",
+    "united states of america": "us",
+    "usa": "us",
+}
 
 #Este código define funciones para cargar y guardar un caché de coordenadas de ciudades en un archivo JSON, así como para obtener coordenadas con caché y calcular distancias entre ciudades usando una interfaz gráfica de usuario (GUI) con Tkinter.
 #GUI es un entorno visual que permite interactuar con una computadora o dispositivo electrónico mediante elementos gráficos.
@@ -23,13 +31,29 @@ def cargar_cache():
     if not RUTA_CACHE.exists():
         return {}
 
-    with RUTA_CACHE.open("r", encoding="utf-8") as archivo:
-        cache = json.load(archivo)
+    try:
+        with RUTA_CACHE.open("r", encoding="utf-8") as archivo:
+            cache = json.load(archivo)
+    except json.JSONDecodeError as error:
+        raise ValueError("El archivo del caché no contiene JSON válido.") from error
 
     if not isinstance(cache, dict):
         raise ValueError("El contenido del caché debe ser un objeto JSON.")
 
-    return cache
+    cache_valido = {}
+    for clave, coordenadas in cache.items():
+        if not isinstance(clave, str):
+            continue
+        if not isinstance(coordenadas, (list, tuple)) or len(coordenadas) != 2:
+            continue
+        try:
+            latitud, longitud = map(float, coordenadas)
+            Ciudad("Ciudad temporal", latitud, longitud)
+        except (TypeError, ValueError):
+            continue
+        cache_valido[clave] = [latitud, longitud]
+
+    return cache_valido
 
 #Este código define una función para guardar un diccionario de caché en un archivo JSON, creando automáticamente la carpeta necesaria si no existe.
 def guardar_cache(cache):
@@ -54,9 +78,17 @@ def normalizar_texto(texto):
     return " ".join(texto.casefold().split())
 
 
+def separar_ciudad_y_pais(entrada):
+    partes = [parte.strip() for parte in entrada.split(",")]
+    if len(partes) < 2 or not partes[0] or not partes[-1]:
+        return None
+
+    return partes[0], partes[-1]
+
+
 def validar_ciudad_y_pais(ciudad):
-    partes = [parte.strip() for parte in ciudad.rsplit(",", 1)]
-    if len(partes) != 2 or not partes[0] or not partes[1]:
+    partes = separar_ciudad_y_pais(ciudad)
+    if partes is None:
         return None
 
     nombre_ciudad, nombre_pais = partes
@@ -77,8 +109,15 @@ def validar_ciudad_y_pais(ciudad):
             or resultado.get("name", "")
         )
         pais_resultado = normalizar_texto(direccion.get("country", ""))
+        paises_coinciden = (
+            pais_resultado == pais_normalizado
+            or pais_resultado.startswith(pais_normalizado + " ")
+        )
+        if not paises_coinciden:
+            codigo_pais = direccion.get("country_code", "").casefold()
+            paises_coinciden = ALIAS_PAISES.get(pais_normalizado) == codigo_pais
 
-        if nombre_resultado == ciudad_normalizada and pais_resultado == pais_normalizado:
+        if nombre_resultado == ciudad_normalizada and paises_coinciden:
             try:
                 return float(resultado["lat"]), float(resultado["lon"])
             except (KeyError, TypeError, ValueError):
@@ -130,6 +169,17 @@ def calcular():
         messagebox.showwarning(
             "Aviso",
             "Escribe solo el nombre de la ciudad y el país, sin usar números.",
+        )
+        return
+
+    if (
+        separar_ciudad_y_pais(origen) is None
+        or separar_ciudad_y_pais(destino) is None
+    ):
+        messagebox.showwarning(
+            "Formato",
+            "Escribe cada ubicación como «Ciudad, País»; puedes incluir "
+            "estado o región antes del país.",
         )
         return
 

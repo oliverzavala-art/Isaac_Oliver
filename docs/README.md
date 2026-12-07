@@ -24,4 +24,23 @@
 . Obtener las cordenadas en tiempo real.
 . Obtener el tiempo de demora de traslado sea or tierra, por mar, o por aire.
 
+# Ejecución
+Instala las dependencias necesarias:
+
+```text
+pip install requests
+```
+
+Inicia la aplicación gráfica:
+
+```text
+python interfaz_tkinter.py
+```
+
+Ejecuta las pruebas:
+
+```text
+python -m unittest discover -s tests -v
+```
+
 
