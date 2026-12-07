@@ -4,24 +4,22 @@
 # Conoce el Destino de tus vacaciones.
 #
 # Categorias.
-. Cantidad de poblacion
-. Extencion de poblacion
-. Lugares Habitados
+. Destino
+. Origen
+. Zona/Horaria
 
 # Tecnologia.
 . Lenguaje de programacion python
 . Visual Studio
-.
-# Aplicaciones usadas
-. Google Maps
-. Google Earth
+
 # Limitaciones.
 . Saturacion del sistema por procesos simultaneos.
 . Sistema caido debido a la energia.
 # Ventajas.
 . Uso facil para el usuario final.
-. obtner un censo por ciudad mas rapido.
+. Obtner Informacion del lugares 
 . Obtener las cordenadas en tiempo real.
-. Obtener el tiempo de demora de traslado sea or tierra, por mar, o por aire.
+. Obtener el tiempo de demora de traslado sea por tierra, o por aire.
+. Conocer la Diferencia Horaria de lugares en tiempo real.
 
 
