@@ -59,34 +59,24 @@ def validar_ciudad_y_pais(ciudad):
     if len(partes) != 2 or not partes[0] or not partes[1]:
         return None
 
-    nombre_ciudad, nombre_pais = partes
-    ciudad_normalizada = normalizar_texto(nombre_ciudad)
-    pais_normalizado = normalizar_texto(nombre_pais)
     resultados = obtener_ubicacion(ciudad)
 
     if not resultados:
         return None
 
     for resultado in resultados:
-        direccion = resultado.get("address", {})
-        nombre_resultado = normalizar_texto(
-            direccion.get("city")
-            or direccion.get("town")
-            or direccion.get("village")
-            or direccion.get("municipality")
-            or resultado.get("name", "")
-        )
-        pais_resultado = normalizar_texto(direccion.get("country", ""))
+        direccion = resultado.get("address")
+        if not isinstance(direccion, dict) or not direccion.get("country"):
+            continue
 
-        nombre_coincide = nombre_resultado in (
-            ciudad_normalizada,
-            f"{ciudad_normalizada} ciudad",
-        )
-        if nombre_coincide and pais_resultado == pais_normalizado:
-            try:
-                return float(resultado["lat"]), float(resultado["lon"])
-            except (KeyError, TypeError, ValueError):
-                return None
+        try:
+            latitud = float(resultado["lat"])
+            longitud = float(resultado["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+
+        if -90.0 <= latitud <= 90.0 and -180.0 <= longitud <= 180.0:
+            return latitud, longitud
 
     return None
 
