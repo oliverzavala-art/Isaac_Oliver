@@ -22,4 +22,23 @@
 . Obtener el tiempo de demora de traslado sea por tierra, o por aire.
 . Conocer la Diferencia Horaria de lugares en tiempo real.
 
+# Ejecución
+Instala las dependencias necesarias:
+
+```text
+pip install requests
+```
+
+Inicia la aplicación gráfica:
+
+```text
+python interfaz_tkinter.py
+```
+
+Ejecuta las pruebas:
+
+```text
+python -m unittest discover -s tests -v
+```
+
 

@@ -16,7 +16,7 @@ class Ciudad:
             latitud = float(self.latitud)
             longitud = float(self.longitud)
         except (TypeError, ValueError) as error:
-            raise ValueError("Las coordenadas deben ser números.") from error
+            raise ValueError("La latitud y longitud deben ser números.") from error
 
         if not -90.0 <= latitud <= 90.0:
             raise ValueError("La latitud debe estar entre -90 y 90.")
@@ -28,9 +28,6 @@ class Ciudad:
         object.__setattr__(self, "longitud", longitud)
 
     @property
-    def coordenadas(self) -> tuple[float, float]:
+    def coordenadas(self):
         return self.latitud, self.longitud
-
-    def __str__(self) -> str:
-        return f"{self.nombre} ({self.latitud:.6f}, {self.longitud:.6f})"
 

@@ -2,10 +2,16 @@ import json
 import queue
 import threading
 import tkinter as tk
+from builtins import isinstance
 from pathlib import Path
 from tkinter import messagebox
 
-from api import obtener_coordenadas, obtener_zona_horaria
+from api import (
+    dividir_ciudad_y_pais,
+    obtener_ubicacion,
+    obtener_zona_horaria,
+    pais_coincide,
+)
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
@@ -15,6 +21,13 @@ from calculadora_de_distancias import (
 
 
 RUTA_CACHE = Path(__file__).resolve().parent / "data" / "coordenadas_cache.json"
+ALIAS_PAISES = {
+    "estados unidos": "us",
+    "estados unidos de america": "us",
+    "united states": "us",
+    "united states of america": "us",
+    "usa": "us",
+}
 
 #Este código define funciones para cargar y guardar un caché de coordenadas de ciudades en un archivo JSON, así como para obtener coordenadas con caché y calcular distancias entre ciudades usando una interfaz gráfica de usuario (GUI) con Tkinter.
 #GUI es un entorno visual que permite interactuar con una computadora o dispositivo electrónico mediante elementos gráficos.
@@ -23,13 +36,29 @@ def cargar_cache():
     if not RUTA_CACHE.exists():
         return {}
 
-    with RUTA_CACHE.open("r", encoding="utf-8") as archivo:
-        cache = json.load(archivo)
+    try:
+        with RUTA_CACHE.open("r", encoding="utf-8") as archivo:
+            cache = json.load(archivo)
+    except json.JSONDecodeError as error:
+        raise ValueError("El archivo del caché no contiene JSON válido.") from error
 
     if not isinstance(cache, dict):
         raise ValueError("El contenido del caché debe ser un objeto JSON.")
 
-    return cache
+    cache_valido = {}
+    for clave, coordenadas in cache.items():
+        if not isinstance(clave, str):
+            continue
+        if not isinstance(coordenadas, (list, tuple)) or len(coordenadas) != 2:
+            continue
+        try:
+            latitud, longitud = map(float, coordenadas)
+            Ciudad("Ciudad temporal", latitud, longitud)
+        except (TypeError, ValueError):
+            continue
+        cache_valido[clave] = [latitud, longitud]
+
+    return cache_valido
 
 #Este código define una función para guardar un diccionario de caché en un archivo JSON, creando automáticamente la carpeta necesaria si no existe.
 def guardar_cache(cache):
@@ -43,8 +72,54 @@ def clave_ciudad(ciudad):
     return ciudad.strip().casefold()
 
 
-# En este código se obtienen coordenadas del caché o con la misma búsqueda
-# utilizada por la calculadora de consola.
+def normalizar_texto(texto):
+    import unicodedata
+
+    texto = unicodedata.normalize("NFKD", str(texto))
+    texto = "".join(
+        caracter for caracter in texto
+        if not unicodedata.combining(caracter)
+    )
+    return " ".join(texto.casefold().split())
+
+
+def validar_ciudad_y_pais(ciudad):
+    ubicacion = dividir_ciudad_y_pais(ciudad)
+    if ubicacion is None:
+        return None
+
+    nombre_ciudad, nombre_pais = ubicacion
+    ciudad_normalizada = normalizar_texto(nombre_ciudad)
+    pais_normalizado = normalizar_texto(nombre_pais)
+    resultados = obtener_ubicacion(nombre_ciudad, nombre_pais)
+
+    if not resultados:
+        return None
+
+    for resultado in resultados:
+        if not pais_coincide(resultado, nombre_pais):
+            continue
+        direccion = resultado.get("address") or {}
+        if not isinstance(direccion, dict):
+            continue
+        nombre_resultado = normalizar_texto(
+            direccion.get("city")
+            or direccion.get("town")
+            or direccion.get("village")
+            or direccion.get("municipality")
+            or resultado.get("name", "")
+        )
+        pais_resultado = normalizar_texto(direccion.get("country", ""))
+
+        if nombre_resultado == ciudad_normalizada and pais_resultado == pais_normalizado:
+            try:
+                return float(resultado["lat"]), float(resultado["lon"])
+            except (KeyError, TypeError, ValueError):
+                return None
+
+    return None
+
+
 def obtener_coordenadas_con_cache(ciudad, cache):
     clave = clave_ciudad(ciudad)
     coordenadas_cache = cache.get(clave)
@@ -60,12 +135,8 @@ def obtener_coordenadas_con_cache(ciudad, cache):
             if -90.0 <= latitud <= 90.0 and -180.0 <= longitud <= 180.0:
                 return latitud, longitud
 
-    coordenadas = obtener_coordenadas(ciudad)
+    coordenadas = validar_ciudad_y_pais(ciudad)
     if coordenadas is not None:
-        latitud, longitud = map(float, coordenadas)
-        if not (-90.0 <= latitud <= 90.0 and -180.0 <= longitud <= 180.0):
-            raise ValueError("La API devolvió coordenadas fuera de rango.")
-        coordenadas = (latitud, longitud)
         cache[clave] = list(coordenadas)
         guardar_cache(cache)
 
@@ -105,6 +176,17 @@ def calcular():
         messagebox.showwarning(
             "Aviso",
             "Escribe solo el nombre de la ciudad y el país, sin usar números.",
+        )
+        return
+
+    if (
+        separar_ciudad_y_pais(origen) is None
+        or separar_ciudad_y_pais(destino) is None
+    ):
+        messagebox.showwarning(
+            "Formato",
+            "Escribe cada ubicación como «Ciudad, País»; puedes incluir "
+            "estado o región antes del país.",
         )
         return
 
