@@ -6,7 +6,12 @@ from builtins import isinstance
 from pathlib import Path
 from tkinter import messagebox
 
-from api import obtener_ubicacion
+from api import (
+    dividir_ciudad_y_pais,
+    obtener_ubicacion,
+    obtener_zona_horaria,
+    pais_coincide,
+)
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
@@ -78,23 +83,13 @@ def normalizar_texto(texto):
     return " ".join(texto.casefold().split())
 
 
-def separar_ciudad_y_pais(entrada):
-    partes = [parte.strip() for parte in entrada.split(",")]
-    if len(partes) < 2 or not partes[0] or not partes[-1]:
-        return None
-
-    return partes[0], partes[-1]
-
-
 def validar_ciudad_y_pais(ciudad):
-    partes = separar_ciudad_y_pais(ciudad)
-    if partes is None:
+    partes = [parte.strip() for parte in ciudad.rsplit(",", 1)]
+    if len(partes) != 2 or not partes[0] or not partes[1]:
         return None
 
-    nombre_ciudad, nombre_pais = partes
-    ciudad_normalizada = normalizar_texto(nombre_ciudad)
-    pais_normalizado = normalizar_texto(nombre_pais)
-    resultados = obtener_ubicacion(ciudad)
+    nombre_ciudad, nombre_pais = ubicacion
+    resultados = obtener_ubicacion(nombre_ciudad, nombre_pais)
 
     if not resultados:
         return None
@@ -109,15 +104,8 @@ def validar_ciudad_y_pais(ciudad):
             or resultado.get("name", "")
         )
         pais_resultado = normalizar_texto(direccion.get("country", ""))
-        paises_coinciden = (
-            pais_resultado == pais_normalizado
-            or pais_resultado.startswith(pais_normalizado + " ")
-        )
-        if not paises_coinciden:
-            codigo_pais = direccion.get("country_code", "").casefold()
-            paises_coinciden = ALIAS_PAISES.get(pais_normalizado) == codigo_pais
 
-        if nombre_resultado == ciudad_normalizada and paises_coinciden:
+        if nombre_resultado == ciudad_normalizada and pais_resultado == pais_normalizado:
             try:
                 return float(resultado["lat"]), float(resultado["lon"])
             except (KeyError, TypeError, ValueError):
@@ -157,14 +145,23 @@ def obtener_coordenadas_con_cache(ciudad, cache):
 # 3. Muestra los resultados en la interfaz.
 def calcular():
     origen = entrada_origen.get().strip()
-    destino = entrada_destino.get().strip()
+    destinos = [
+        destino.strip()
+        for destino in entrada_destino.get().split(";")
+        if destino.strip()
+    ]
 
-    if not origen or not destino:
-        messagebox.showwarning("Aviso", "Escribe ambas ciudades.")
+    if not origen or not destinos:
+        messagebox.showwarning(
+            "Aviso",
+            "Escribe la ciudad de origen y al menos un destino.",
+        )
         return
 
-    if not any(caracter.isalpha() for caracter in origen) or not any(
-        caracter.isalpha() for caracter in destino
+    ciudades = [origen] + destinos
+    if any(
+        not any(caracter.isalpha() for caracter in ciudad)
+        for ciudad in ciudades
     ):
         messagebox.showwarning(
             "Aviso",
@@ -193,29 +190,51 @@ def calcular():
     def trabajo():
         try:
             coord_origen = obtener_coordenadas_con_cache(origen, cache)
-            coord_destino = obtener_coordenadas_con_cache(destino, cache)
+            coordenadas_destinos = [
+                (destino, obtener_coordenadas_con_cache(destino, cache))
+                for destino in destinos
+            ]
 
-            if coord_origen is None or coord_destino is None:
-                resultado = ("no_encontrada", None)
+            destinos_no_encontrados = [
+                destino
+                for destino, coordenadas in coordenadas_destinos
+                if coordenadas is None
+            ]
+            if coord_origen is None or destinos_no_encontrados:
+                resultado = (
+                    "no_encontrada",
+                    ([origen] if coord_origen is None else [])
+                    + destinos_no_encontrados,
+                )
             else:
                 ciudad_origen = Ciudad(origen, *coord_origen)
-                ciudad_destino = Ciudad(destino, *coord_destino)
-                distancia_km = calcular_distancia(
-                    ciudad_origen.coordenadas,
-                    ciudad_destino.coordenadas,
-                )
+                zona_origen = obtener_zona_horaria(*coord_origen)
+                resultados_destinos = []
+                for destino, coordenadas in coordenadas_destinos:
+                    ciudad_destino = Ciudad(destino, *coordenadas)
+                    distancia_km = calcular_distancia(
+                        ciudad_origen.coordenadas,
+                        ciudad_destino.coordenadas,
+                    )
+                    resultados_destinos.append(
+                        {
+                            "ciudad": ciudad_destino,
+                            "distancia_km": distancia_km,
+                            "distancias_y_tiempos": obtener_distancias_y_tiempos(
+                                distancia_km
+                            ),
+                            "zona_horaria": obtener_zona_horaria(*coordenadas),
+                        }
+                    )
                 resultado = (
                     "ok",
                     {
                         "ciudad_origen": ciudad_origen,
-                        "ciudad_destino": ciudad_destino,
-                        "distancia_km": distancia_km,
-                        "distancias_y_tiempos": obtener_distancias_y_tiempos(
-                            distancia_km
-                        ),
+                        "zona_origen": zona_origen,
+                        "destinos": resultados_destinos,
                     },
                 )
-        except (OSError, ValueError, TypeError) as error:
+        except (OSError, RuntimeError, ValueError, TypeError) as error:
             resultado = ("error", str(error))
 
         cola_resultados.put(resultado)
@@ -235,7 +254,8 @@ def revisar_resultado():
 
     if estado == "no_encontrada":
         lbl_resultado.config(
-            text="No se encontró una ciudad o falló la consulta."
+            text="No se encontraron estas ciudades: "
+            + ", ".join(resultado)
         )
     elif estado == "error":
         lbl_resultado.config(text="No se pudo completar el cálculo.")
@@ -247,40 +267,71 @@ def revisar_resultado():
             return f"{kilometros:.2f} km"
 
         ciudad_origen = resultado["ciudad_origen"]
-        ciudad_destino = resultado["ciudad_destino"]
-        distancias_y_tiempos = resultado["distancias_y_tiempos"]
+        zona_origen, desfase_origen = resultado["zona_origen"]
         medio_seleccionado = medio.get()
         lineas = [
             (
                 f"Origen - {ciudad_origen.nombre} (latitud, longitud): "
                 f"{ciudad_origen.latitud:.6f}, {ciudad_origen.longitud:.6f}"
             ),
-            (
-                f"Destino - {ciudad_destino.nombre} (latitud, longitud): "
-                f"{ciudad_destino.latitud:.6f}, {ciudad_destino.longitud:.6f}"
-            ),
+            f"Zona horaria del origen: {zona_origen}",
         ]
-        if medio_seleccionado == "recta":
-            lineas.append(
-                f"Distancia en línea recta: "
-                f"{formatear(resultado['distancia_km'])}"
+        for indice, destino in enumerate(resultado["destinos"], start=1):
+            ciudad_destino = destino["ciudad"]
+            distancias_y_tiempos = destino["distancias_y_tiempos"]
+            zona_destino, desfase_destino = destino["zona_horaria"]
+            diferencia = desfase_destino - desfase_origen
+            lineas.extend(
+                [
+                    "",
+                    (
+                        f"Destino {indice} - {ciudad_destino.nombre} "
+                        f"(latitud, longitud): "
+                        f"{ciudad_destino.latitud:.6f}, "
+                        f"{ciudad_destino.longitud:.6f}"
+                    ),
+                    f"Zona horaria: {zona_destino}",
+                    (
+                        "Diferencia horaria respecto al origen: "
+                        f"{formatear_diferencia_horaria(diferencia)}"
+                    ),
+                ]
             )
-        else:
-            if medio_seleccionado in ("avion", "ambos"):
-                avion = distancias_y_tiempos["avion"]
+            if medio_seleccionado == "recta":
                 lineas.append(
-                    "Avión: "
-                    f"{formatear(avion['distancia_km'])} | "
-                    f"{convertir_horas_a_horas_y_minutos(avion['tiempo_horas'])}"
+                    "Distancia en línea recta: "
+                    f"{formatear(destino['distancia_km'])}"
                 )
-            if medio_seleccionado in ("carro", "ambos"):
-                carro = distancias_y_tiempos["carro"]
-                lineas.append(
-                    "Carro: "
-                    f"{formatear(carro['distancia_km'])} | "
-                    f"{convertir_horas_a_horas_y_minutos(carro['tiempo_horas'])}"
-                )
+            else:
+                if medio_seleccionado in ("avion", "ambos"):
+                    avion = distancias_y_tiempos["avion"]
+                    lineas.append(
+                        "Avión: "
+                        f"{formatear(avion['distancia_km'])} | "
+                        f"{convertir_horas_a_horas_y_minutos(avion['tiempo_horas'])}"
+                    )
+                if medio_seleccionado in ("carro", "ambos"):
+                    carro = distancias_y_tiempos["carro"]
+                    lineas.append(
+                        "Carro: "
+                        f"{formatear(carro['distancia_km'])} | "
+                        f"{convertir_horas_a_horas_y_minutos(carro['tiempo_horas'])}"
+                    )
         lbl_resultado.config(text="\n".join(lineas))
+
+
+def formatear_diferencia_horaria(diferencia_segundos):
+    minutos_totales = abs(diferencia_segundos) // 60
+    horas, minutos = divmod(minutos_totales, 60)
+    if diferencia_segundos > 0:
+        direccion = "adelantado"
+        signo = "+"
+    elif diferencia_segundos < 0:
+        direccion = "atrasado"
+        signo = "-"
+    else:
+        return "misma hora"
+    return f"{signo}{horas} h {minutos:02d} min ({direccion})"
 
 
 def limpiar():
@@ -295,7 +346,7 @@ def limpiar():
 
 ventana = tk.Tk()
 ventana.title("Calculadora de Distancias")
-ventana.geometry("460x490")
+ventana.geometry("520x620")
 
 try:
     cache = cargar_cache()
@@ -355,7 +406,10 @@ tk.Label(marco_calculadora, text="Ciudad de origen (con país):").pack(pady=(15,
 entrada_origen = tk.Entry(marco_calculadora, width=38)
 entrada_origen.pack()
 
-tk.Label(marco_calculadora, text="Ciudad de destino (con país):").pack(pady=(10, 2))
+tk.Label(
+    marco_calculadora,
+    text="Destinos (con país; separados por punto y coma):",
+).pack(pady=(10, 2))
 entrada_destino = tk.Entry(marco_calculadora, width=38)
 entrada_destino.pack()
 
@@ -386,6 +440,8 @@ lbl_resultado = tk.Label(
     marco_calculadora,
     text="",
     font=("Arial", 10, "bold"),
+    justify=tk.LEFT,
+    wraplength=480,
 )
 lbl_resultado.pack(padx=10, pady=5)
 
