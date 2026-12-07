@@ -101,6 +101,12 @@ def dividir_ciudad_y_pais(texto):
 
     if pais_encontrado is None:
         partes = [parte.strip() for parte in texto_normalizado.rsplit(",", 1)]
+        if len(partes) == 2 and partes[1] in ESTADOS_USA:
+            lugar = partes[0]
+            pais_encontrado = "estados unidos"
+
+    if pais_encontrado is None:
+        partes = [parte.strip() for parte in texto_normalizado.rsplit(",", 1)]
         if len(partes) == 2 and partes[0] and partes[1]:
             lugar = partes[0]
             pais_encontrado = partes[1]
