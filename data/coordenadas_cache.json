@@ -118,5 +118,33 @@
     "honduras, el salvador": [
         13.3316409,
         -87.85108
+    ],
+    "las vegas, nevada": [
+        36.1674263,
+        -115.1484131
+    ],
+    "denver, colorado": [
+        39.7392364,
+        -104.984862
+    ],
+    "salt lake city, utah": [
+        40.7596198,
+        -111.886797
+    ],
+    "fresno, california": [
+        36.7394421,
+        -119.78483
+    ],
+    "la paz, bolivia": [
+        -16.4955455,
+        -68.1336229
+    ],
+    "montevideo, uruguay": [
+        -34.9058916,
+        -56.1913095
+    ],
+    "londres, inglaterra": [
+        51.5074456,
+        -0.1277653
     ]
 }
