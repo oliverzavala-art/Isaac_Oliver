@@ -1,3 +1,4 @@
+# inportando módulos y bibliotecas necesarias para la aplicación
 import json
 import queue
 import threading
@@ -5,13 +6,15 @@ import tkinter as tk
 from builtins import isinstance
 from pathlib import Path
 from tkinter import messagebox
-
+# es te codigo de api nos permite interactuar con servicios web 
+# para obtener información de ubicaciones y zonas horarias.
 from api import (
     dividir_ciudad_y_pais,
     obtener_ubicacion,
     obtener_zona_horaria,
     pais_coincide,
 )
+# Importando módulos y clases que nos ayudaran  en la aplicacion.
 from ciudad import Ciudad
 from calculadora_de_distancias import (
     calcular_distancia,
