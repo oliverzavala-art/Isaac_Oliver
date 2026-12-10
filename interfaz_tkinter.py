@@ -64,7 +64,7 @@ def guardar_cache(cache):
 
 #En esta parte del codigo, se define una función para obtener las coordenadas de una ciudad utilizando un caché local. Si las coordenadas 
 #ya están en el caché, se devuelven directamente; de lo contrario, se consultan a través de la API y se guardan en el caché para futuras consultas.
-def clave_ciudad(ciudad):
+def clase_ciudad(ciudad):
     return ciudad.strip().casefold()
 
 
@@ -116,7 +116,7 @@ def validar_ciudad_y_pais(ciudad):
 # Esta función obtiene las coordenadas de una ciudad utilizando caché si está disponible.
 # Si no hay caché, llama a la función de validación para obtener las coordenadas.
 def obtener_coordenadas_con_cache(ciudad, cache):
-    clave = clave_ciudad(ciudad)
+    clave = clase_ciudad(ciudad)
     coordenadas_cache = cache.get(clave)
     if (
         isinstance(coordenadas_cache, (list, tuple))
