@@ -1,28 +1,28 @@
 # Isaac_Oliver
-# Proyecto Final
-# Nombre del Proyecto
-# Conoce el Destino de tus vacaciones.
-#
-# Categorias.
+ Proyecto Final
+ Nombre del Proyecto
+ Conoce el Destino de tus vacaciones.
+
+ Categorias.
 . Destino
 . Origen
 . Zona/Horaria
 
-# Tecnologia.
+ Tecnologia.
 . Lenguaje de programacion python
 . Visual Studio
 
-# Limitaciones.
+ Limitaciones.
 . Saturacion del sistema por procesos simultaneos.
 . Sistema caido debido a la energia.
-# Ventajas.
+ Ventajas.
 . Uso facil para el usuario final.
-. Obtner Informacion del lugares 
+. Obtner Informacion del lugares
 . Obtener las cordenadas en tiempo real.
 . Obtener el tiempo de demora de traslado sea por tierra, o por aire.
 . Conocer la Diferencia Horaria de lugares en tiempo real.
 
-# Ejecución
+ Ejecución
 Instala las dependencias necesarias:
 
 ```text
@@ -40,5 +40,3 @@ Ejecuta las pruebas:
 ```text
 python -m unittest discover -s tests -v
 ```
-
-
