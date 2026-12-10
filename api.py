@@ -142,14 +142,7 @@ def pais_coincide(resultado, pais):
 
     nombre_esperado = _normalizar_texto(pais)
     nombre_resultado = _normalizar_texto(direccion.get("country", ""))
-    return bool(
-        nombre_resultado
-        and (
-            nombre_esperado == nombre_resultado
-            or nombre_esperado in nombre_resultado
-            or nombre_resultado in nombre_esperado
-        )
-    )
+    return bool(nombre_resultado and nombre_esperado == nombre_resultado)
 
 
 def obtener_datos():
