@@ -78,7 +78,8 @@ def normalizar_texto(texto):
     )
     return " ".join(texto.casefold().split())
 
-
+# esta funcion sirve para validar si la información proporcionada es correcta.
+# Devuelve las coordenadas de la ciudad si la información es válida, o None si no lo es.
 def validar_ciudad_y_pais(ciudad):
     ubicacion = dividir_ciudad_y_pais(ciudad)
     if ubicacion is None:
@@ -112,7 +113,8 @@ def validar_ciudad_y_pais(ciudad):
 
     return None
 
-
+# Esta función obtiene las coordenadas de una ciudad utilizando caché si está disponible.
+# Si no hay caché, llama a la función de validación para obtener las coordenadas.
 def obtener_coordenadas_con_cache(ciudad, cache):
     clave = clave_ciudad(ciudad)
     coordenadas_cache = cache.get(clave)
@@ -240,6 +242,8 @@ def calcular():
                         "destinos": resultados_destinos,
                     },
                 )
+                # except captura errores y los almacena en la variable resultado.
+                # Esto permite que la interfaz de usuario siga respondiendo mientras se realiza el cálculo en segundo plano.
         except (OSError, RuntimeError, ValueError, TypeError) as error:
             resultado = ("error", str(error))
 
