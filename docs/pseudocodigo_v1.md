@@ -1,18 +1,14 @@
-"""
-Esquema Visual de Flujo
+
+# Esquema Visual de Flujo
 
 [Inicio]
-<<<<<<< HEAD
 
-
-
-=======
    |
    |
 [Declaracion de variables y constantes,  por ejemplo (Km, millas, hectareas)]
    |
    |
-[Lectura de informacion o datos: Nombre. Area Terrestre, Area maritima, frontera y la costa]   
+[Lectura de informacion o datos: Nombre. Area Terrestre, Area maritima, frontera y la costa]
    |
    |
 [son todos los valores mayores a 0?  > (no) [mostrar errores y volver a leerlos]]
@@ -21,8 +17,6 @@ Esquema Visual de Flujo
    si
    |
 ![alt text](pseudocodigo.jpeg)
->>>>>>> 59165f740f1443de15ba5c0574247b670e0d18b7
-
 
 Pseudocodigo v2.
 
