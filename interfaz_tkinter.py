@@ -246,7 +246,7 @@ def calcular():
                 # Esto permite que la interfaz de usuario siga respondiendo mientras se realiza el cálculo en segundo plano.
         except (OSError, RuntimeError, ValueError, TypeError) as error:
             resultado = ("error", str(error))
-
+#este bloque de código se encarga de colocar el resultado en la cola para que la interfaz de usuario pueda revisarlo.
         cola_resultados.put(resultado)
 
     threading.Thread(target=trabajo, daemon=True).start()
@@ -285,6 +285,7 @@ def revisar_resultado():
                 f"{ciudad_origen.latitud:.6f}, {ciudad_origen.longitud:.6f}"
             ),
         ]
+        # Aquí se comienza a construir la lista de líneas que se mostrarán en la interfaz de usuario.
         if zona_origen is None:
             lineas.append(
                 "Zona horaria del origen no disponible: "
@@ -308,6 +309,7 @@ def revisar_resultado():
                     ),
                 ]
             )
+            # Aquí se agregan las líneas correspondientes a la zona horaria del destino y la diferencia horaria.
             if zona_destino is None:
                 lineas.append(
                     "Zona horaria no disponible: "
@@ -326,7 +328,8 @@ def revisar_resultado():
                 lineas.append(
                     "Diferencia horaria respecto al origen: "
                     f"{formatear_diferencia_horaria(diferencia)}"
-                )
+                )  
+    # Aquí se agregan las líneas correspondientes a las distancias y tiempos de viaje según el medio seleccionado.
             if medio_seleccionado == "recta":
                 lineas.append(
                     "Distancia en línea recta: "
@@ -363,7 +366,7 @@ def formatear_diferencia_horaria(diferencia_segundos):
         return "misma hora"
     return f"{signo}{horas} h {minutos:02d} min ({direccion})"
 
-
+# Esta función limpia los campos de entrada y el resultado, y restablece las opciones a sus valores predeterminados.
 def limpiar():
     entrada_origen.delete(0, tk.END)
     entrada_destino.delete(0, tk.END)
@@ -373,7 +376,7 @@ def limpiar():
     boton_calcular.config(state=tk.NORMAL)
     entrada_origen.focus()
 
-
+# Aquí se crea la ventana principal de la aplicación y se configuran sus propiedades básicas.
 ventana = tk.Tk()
 ventana.title("Calculadora de Distancias")
 ventana.geometry("520x620")
@@ -388,14 +391,14 @@ except (OSError, json.JSONDecodeError, ValueError) as error:
     )
 
 cola_resultados = queue.Queue()
-
+# Aquí se crea el menú principal de la aplicación y se agregan las opciones correspondientes.
 menu_principal = tk.Menu(ventana)
 ventana.config(menu=menu_principal)
 
 menu_archivo = tk.Menu(menu_principal, tearoff=False)
 menu_principal.add_cascade(label="Menú", menu=menu_archivo)
 
-
+# Aquí se crean los marcos para la pantalla de bienvenida y la calculadora.
 marco_bienvenida = tk.Frame(ventana)
 marco_calculadora = tk.Frame(ventana)
 
@@ -408,7 +411,6 @@ def mostrar_bienvenida():
 def mostrar_calculadora():
     marco_bienvenida.pack_forget()
     marco_calculadora.pack(expand=True, fill="both")
-
 
 menu_archivo.add_command(label="Bienvenida", command=mostrar_bienvenida)
 menu_archivo.add_command(label="Calculadora", command=mostrar_calculadora)
@@ -435,10 +437,12 @@ tk.Button(
 tk.Label(marco_calculadora, text="Ciudad de origen (con país):").pack(pady=(15, 2))
 entrada_origen = tk.Entry(marco_calculadora, width=38)
 entrada_origen.pack()
-
+# Aquí se crean los campos de entrada para la ciudad de origen y los destinos.
 tk.Label(
     marco_calculadora,
     text="Destinos (con país; separados por punto y coma):",
+    # Aquí se define el texto que se mostrará en la etiqueta de los destinos , 
+    #  incluyendo la instrucción de separar los destinos por punto y coma.
 ).pack(pady=(10, 2))
 entrada_destino = tk.Entry(marco_calculadora, width=38)
 entrada_destino.pack()
