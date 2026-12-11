@@ -1,9 +1,8 @@
 # Isaac_Oliver
- Proyecto Final
- Nombre del Proyecto
- Conoce el Destino de tus vacaciones.
-
- Categorias.
+# Proyecto Final
+# Nombre del Proyecto
+# Conoce el Destino de tus vacaciones.
+# Categorias.
 . Destino
 . Origen
 . Zona/Horaria

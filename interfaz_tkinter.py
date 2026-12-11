@@ -263,10 +263,15 @@ def revisar_resultado():
     boton_calcular.config(state=tk.NORMAL)
 
     if estado == "no_encontrada":
-        lbl_resultado.config(
-            text="No se encontraron estas ciudades: "
+        mensaje = (
+            "No se encontraron estas ciudades: "
             + ", ".join(resultado)
+            + ".\nEscribe correctamente el nombre de la ciudad y el país."
         )
+        lbl_resultado.config(
+            text=mensaje
+        )
+        messagebox.showwarning("Ubicación no encontrada", mensaje)
     elif estado == "error":
         lbl_resultado.config(text="No se pudo completar el cálculo.")
         messagebox.showerror("Error", str(resultado))

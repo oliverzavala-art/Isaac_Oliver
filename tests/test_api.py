@@ -1,7 +1,12 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from api import URL_GEOCODIFICACION, dividir_ciudad_y_pais, obtener_ubicacion
+from api import (
+    URL_GEOCODIFICACION,
+    dividir_ciudad_y_pais,
+    obtener_ubicacion,
+    pais_coincide,
+)
 
 
 class DividirCiudadYPaisTests(unittest.TestCase):
@@ -22,6 +27,16 @@ class DividirCiudadYPaisTests(unittest.TestCase):
             dividir_ciudad_y_pais("Reykjavik, Islandia"),
             ("reykjavik", "islandia"),
         )
+
+    def test_rechaza_nombre_de_pais_con_letra_adicional(self):
+        resultado = {
+            "address": {
+                "country": "Peru",
+                "country_code": "pe",
+            }
+        }
+
+        self.assertFalse(pais_coincide(resultado, "Peruu"))
 
     @patch("api.requests.get")
     def test_consulta_en_linea_un_pais_fuera_del_catalogo(self, obtener):
