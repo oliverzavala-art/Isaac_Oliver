@@ -1,0 +1,2 @@
+"""
+![alt text](<Captura de pantalla 2026-12-06 211021.png>) ![alt text](<Captura de pantalla 2026-12-06 214650.png>) ![alt text](<Captura de pantalla 2026-12-09 204237.png>) ![alt text](<Captura de pantalla 2026-12-09 210824.png>) ![alt text](<Captura de pantalla 2026-12-09 225924.png>) ![alt text](<Captura de pantalla 2026-12-09 233029.png>)
