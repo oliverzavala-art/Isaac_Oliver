@@ -11,3 +11,5 @@
 <img width="1200" height="1600" alt="WhatsApp Image 2026-12-10 at 5 30 30 PM" src="https://github.com/user-attachments/assets/1cb4c9be-4778-4d3e-889d-11a15ad25391" />
 <img width="1200" height="1600" alt="WhatsApp Image 2026-12-10 at 5 30 30 PM (1)" src="https://github.com/user-attachments/assets/12e21ae4-8be5-494b-a573-9698c7e6bcf4" />
 <img width="1200" height="1600" alt="WhatsApp Image 2026-12-10 at 5 30 30 PM (2)" src="https://github.com/user-attachments/assets/9c43a0dd-b0f1-41a3-bc36-4809601f00ac" />
+#video de el projecto
+<video controls src="video1928213976.mp4" title="Title"></video>
