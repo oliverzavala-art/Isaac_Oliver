@@ -3,3 +3,5 @@
 # 3: Tambien me sugirieron que deberia agregar en mi interfaz un botan de limpiar, y me parecio genial esa idea para poder limpiar las casillas y generar nuevamente, la nueva solicitud.
 # agregamos tambien el diagrama de flujo el el file de pseudocodigo.
 # otra obrservacion fue que pusieramos mas comenentarios para poder entender mejor los bloques de las funciones 
+![feed back de grecia](image.png)
+![feed back de grecia](image-1.png)
