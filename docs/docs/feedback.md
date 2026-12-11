@@ -3,3 +3,4 @@
 # 3: Tambien me sugirieron que deberia agregar en mi interfaz un botan de limpiar, y me parecio genial esa idea para poder limpiar las casillas y generar nuevamente, la nueva solicitud.
 # agregamos tambien el diagrama de flujo el el file de pseudocodigo.
 # otra obrservacion fue que pusieramos mas comenentarios para poder entender mejor los bloques de las funciones 
+<img width="1200" height="1600" alt="WhatsApp Image 2026-12-10 at 5 30 29 PM" src="https://github.com/user-attachments/assets/7f7b78b1-9ca5-4294-b7e1-107cfbf5786d" />
